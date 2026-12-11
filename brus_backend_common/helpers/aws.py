@@ -4,6 +4,7 @@ import logging
 import math
 import os
 import socket
+import tempfile
 import time
 from collections import namedtuple
 from pathlib import Path
@@ -106,6 +107,9 @@ def get_prefixed_file_list(
     """
     if file_path is None:
         raise ValueError("file_path not provided")
+    if len(prefix) <= 3:
+        raise ValueError("prefix shorter than 4 characters")
+
     if local:
         logger.info("Loading local files")
         # get list of prefixed files in the specified local directory
@@ -202,29 +206,30 @@ def multipart_upload(
 def download_s3_object(
     bucket_name: str,
     key: str,
-    file_path: str,
     s3_client: S3Client | None = None,
     retry_count: int = 3,
     retry_cooldown: int = 30,
     region_name: str = CONFIG.AWS_REGION,
-) -> None:
+) -> str | os.PathLike:
     """Download an S3 object to a file.
     Args:
         bucket_name: The name of the bucket where the key is located.
         key: The name of the key to download from.
-        file_path: The path to the file to download to.
         max_retries: The number of times to retry the download.
         retry_delay: The amount of time in seconds to wait after a failure before retrying.
         region_name: AWS region
+    Returns:
+        path to downloaded file in temporary location
     """
     if not s3_client:
         s3_client = _get_boto3("client", "s3", region_name=region_name)
+    downloaded_file_path = os.path.join(tempfile.gettempdir(), key)
     for attempt in range(retry_count + 1):
         try:
             logger.info(f"Retrieving file from S3. Bucket: {bucket_name} Key: {key}")
-            s3_client.download_file(bucket_name, key, file_path)
-            logger.info(f"Saving {key} to: {file_path}")
-            return
+            s3_client.download_file(bucket_name, key, downloaded_file_path)
+            logger.info(f"Saving {key} to: {downloaded_file_path}")
+            break
         except ClientError as e:
             logger.info(
                 f"Attempt {attempt + 1} of {retry_count + 1} failed to download {key} from bucket {bucket_name}. Error: {e}"
@@ -234,6 +239,7 @@ def download_s3_object(
             else:
                 logger.error(f"Failed to download {key} from bucket {bucket_name} after {retry_count + 1} attempts.")
                 raise e
+    return downloaded_file_path
 
 
 def delete_s3_object(bucket_name: str, key: str, region_name: str = CONFIG.AWS_REGION) -> None:
@@ -265,7 +271,9 @@ def delete_s3_objects(
     """
     object_list = []
 
-    if key_prefix:
+    if key_prefix and len(key_list) <= 3:
+        raise ValueError("key_prefix shorter than 4 characters")
+    elif key_prefix:
         bucket = get_s3_bucket(bucket_name, region_name)
         objects = bucket.objects.filter(Prefix=key_prefix)
         object_list.extend([{"Key": obj.key} for obj in objects])
