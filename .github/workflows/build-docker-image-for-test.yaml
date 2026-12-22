@@ -31,7 +31,7 @@ jobs:
           source: ./brus-backend-common
           set: |
             brus-backend-common.output=type=tar,dest=/tmp/brus-backend-common.tar
-          # don't need to build minio/s3 as it has a prepackaged image
+          # don't need to build rustfs as it has a prepackaged image
           targets: brus-backend-common
           # Set to false to avoid pushing to registry
           push: false

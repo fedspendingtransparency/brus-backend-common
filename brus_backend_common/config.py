@@ -105,13 +105,13 @@ class DefaultConfig(BaseSettings):
         HIVE_METASTORE_DERBY_DB_DIR: local location of hive metastore db directory
         SPARK_SCHEDULER_MODE: the spark scheduler mode
 
-        # Minio
-        MINIO_HOST: the hostname for the minio server
-        MINIO_PORT: the port for the minio server
-        MINIO_CONSOLE_PORT: the port for the minio console
-        MINIO_ROOT_USER: the root user for the minio server
-        MINIO_ROOT_PASSWORD: the root password for the minio server
-        MINIO_DATA_DIR: the data directory to represent the minio S3
+        # RustFS
+        RUSTFS_HOST: the hostname for the rustfs server
+        RUSTFS_PORT: the port for the rustfs server
+        RUSTFS_CONSOLE_PORT: the port for the rustfs console
+        RUSTFS_ACCESS_KEY: the root user for the rustfs server
+        RUSTFS_SECRET_KEY: the root password for the rustfs server
+        S3_DATA_DIR: the data directory to represent the rustfs S3
     """
 
     class Config:
@@ -132,15 +132,15 @@ class DefaultConfig(BaseSettings):
 
     @property
     def AWS_S3_ENDPOINT(self):
-        return f"s3.{self.AWS_REGION}.amazonaws.com" if not self.IS_LOCAL else f"{self.MINIO_HOST}:{self.MINIO_PORT}"
+        return f"s3.{self.AWS_REGION}.amazonaws.com" if not self.IS_LOCAL else f"{self.RUSTFS_HOST}:{self.RUSTFS_PORT}"
 
     @property
     def AWS_STS_ENDPOINT(self):
-        return f"sts.{self.AWS_REGION}.amazonaws.com" if not self.IS_LOCAL else f"{self.MINIO_HOST}:{self.MINIO_PORT}"
+        return f"sts.{self.AWS_REGION}.amazonaws.com" if not self.IS_LOCAL else f"{self.RUSTFS_HOST}:{self.RUSTFS_PORT}"
 
     @property
     def AWS_SSM_ENDPOINT(self):
-        return f"ssm.{self.AWS_REGION}.amazonaws.com" if not self.IS_LOCAL else f"{self.MINIO_HOST}:{self.MINIO_PORT}"
+        return f"ssm.{self.AWS_REGION}.amazonaws.com" if not self.IS_LOCAL else f"{self.RUSTFS_HOST}:{self.RUSTFS_PORT}"
 
     # Buckets
     DATA_ARCHIVE_BUCKET: str = ""
@@ -199,15 +199,15 @@ class DefaultConfig(BaseSettings):
     # 01:58:26 INFO FairSchedulableBuilder: Created default pool: default, schedulingMode: FIFO, minShare: 0, weight: 1
     SPARK_SCHEDULER_MODE: str = "FIFO"  # the default Spark scheduler mode
 
-    # Minio
-    MINIO_HOST: str = "minio"
-    MINIO_PORT: int = 10001
-    MINIO_CONSOLE_PORT: int = 10002
-    MINIO_ROOT_USER: SecretStr = SecretStr("minio_user")
-    MINIO_ROOT_PASSWORD: SecretStr = SecretStr("minio_secret")
+    # RustFS
+    RUSTFS_HOST: str = "rustfs"
+    RUSTFS_PORT: int = 10001
+    RUSTFS_CONSOLE_PORT: int = 10002
+    RUSTFS_ACCESS_KEY: SecretStr = SecretStr("rustfs_user")
+    RUSTFS_SECRET_KEY: SecretStr = SecretStr("rustfs_secret")
     # Should point to a path where data can be persisted beyond docker restarts, outside of the git source repository
     # The specified directory needs to exist before Docker can mount it
-    MINIO_DATA_DIR: str = ""
+    S3_DATA_DIR: str = ""
 
 
 # TODO: Update CONFIG to use BaseModel with nested environment variables which can help generate this list automatically

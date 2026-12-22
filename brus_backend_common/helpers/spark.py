@@ -178,7 +178,7 @@ def configure_spark_session(
     conf.set("spark.hadoop.fs.s3a.endpoint", CONFIG.AWS_S3_ENDPOINT)
 
     if CONFIG.IS_LOCAL:  # i.e. running in a "local" [development] environment
-        # Set configs to allow the S3AFileSystem to work against a local MinIO object storage proxy
+        # Set configs to allow the S3AFileSystem to work against a local RustFS object storage proxy
         conf.set("spark.hadoop.fs.s3a.connection.ssl.enabled", "false")
         # "Enable S3 path style access ie disabling the default virtual hosting behaviour.
         # Useful for S3A-compliant storage providers as it removes the need to set up DNS for virtual hosting."

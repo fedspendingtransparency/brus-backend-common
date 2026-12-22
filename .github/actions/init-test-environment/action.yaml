@@ -16,15 +16,27 @@ runs:
   steps:
     - name: Set combined ENV
       shell: bash
-      # MINIO_HOST check will be localhost cause we're still outside the docker containers
+      # RUSTFS_PORT check will be localhost cause we're still outside the docker containers
       run: |
-        echo "MINIO_DATA_DIR=$HOME/Development/data/brus-backend-common/docker/brus-backend-common-s3" >> $GITHUB_ENV
-        echo "MINIO_HOST=localhost" >> $GITHUB_ENV
+        echo "S3_DATA_DIR=$HOME/Development/data/brus-backend-common/docker/brus-backend-common-s3" >> $GITHUB_ENV
+        echo "RUSTFS_PORT=localhost" >> $GITHUB_ENV
 
     # Have to do this again as its a separate job
     - name: Build test .env off .env.template
       shell: bash
       run: cp ./brus-backend-common/.github/.env.test .env
+
+    # The conditionals below this all check against a string because inputs for actions are actually
+    # strings, not booleans: https://github.com/actions/runner/issues/1483
+    - name: Create directories needed for RustFS
+      if: ${{ inputs.is-integration-test == 'true' }}
+      shell: bash
+      run: |
+        mkdir -p "$S3_DATA_DIR"
+        # RustFS runs as a non-root user (UID/GID 10001) inside the container, so the bind-mounted
+        # host directory must be writable by it. This is a no-op on Windows/Mac Docker Desktop, where
+        # bind mounts don't enforce host-side POSIX permissions, but is required on native Linux hosts.
+        chmod -R 777 "$S3_DATA_DIR"
 
     - name: Download docker image
       if: ${{ inputs.is-integration-test == 'true' }}
@@ -44,15 +56,15 @@ runs:
       with:
         compose-file: ./brus-backend-common/docker-compose.yml
         # Use --no-build as the images are already built by the bake action
-        up-flags: 'brus-backend-common minio --no-build'
+        up-flags: 'brus-backend-common rustfs --no-build'
 
     - name: Copy .env to running docker
       if: ${{ inputs.is-integration-test == 'true' }}
       shell: bash
       run: docker cp .env brus-backend-common:/project/.env
 
-    - name: Wait on minio container to be available
+    - name: Wait on rustfs container to be available
       if: ${{ inputs.is-integration-test == 'true' }}
       shell: bash
       run: |
-        ttl=30; echo "Try minio conn from container for $ttl seconds"; until [ $ttl -le 0 ] || curl $MINIO_HOST:10002; do echo $ttl; ((ttl--)); sleep 1; done; [ $ttl -gt 0 ]
+        ttl=30; echo "Try rustfs conn from container for $ttl seconds"; until [ $ttl -le 0 ] || curl $RUSTFS_HOST:10002; do echo $ttl; ((ttl--)); sleep 1; done; [ $ttl -gt 0 ]
