@@ -16,10 +16,10 @@ runs:
   steps:
     - name: Set combined ENV
       shell: bash
-      # RUSTFS_PORT check will be localhost cause we're still outside the docker containers
+      # RUSTFS_HOST check will be localhost cause we're still outside the docker containers
       run: |
         echo "S3_DATA_DIR=$HOME/Development/data/brus-backend-common/docker/brus-backend-common-s3" >> $GITHUB_ENV
-        echo "RUSTFS_PORT=localhost" >> $GITHUB_ENV
+        echo "RUSTFS_HOST=localhost" >> $GITHUB_ENV
 
     # Have to do this again as its a separate job
     - name: Build test .env off .env.template
