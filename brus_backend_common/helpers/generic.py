@@ -180,6 +180,8 @@ def zip_dir(dir_path: str | os.PathLike, name: str) -> os.PathLike:
     Returns:
         path to zip generated
     """
+    if ".." in name:
+        raise ValueError("name argument cannot extend beyond outside the directory")
     zip_path = Path(os.path.join(os.path.abspath(os.path.join(dir_path, os.pardir)), f"{name}.zip"))
     with ZipFile(zip_path, "w", ZIP_DEFLATED) as zip_h:
         for root, dirs, files in os.walk(str(dir_path)):
