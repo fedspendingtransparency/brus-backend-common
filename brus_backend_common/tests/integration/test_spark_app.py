@@ -88,7 +88,7 @@ def test_spark_app_run_local_master(spark: SparkSession):
 
 
 def test_spark_write_csv_app_run(spark: SparkSession, s3_unittest_data_bucket):
-    """More involved integration test that requires MinIO to be up as an s3 alternative."""
+    """More involved integration test that requires RustFS to be up as an s3 alternative."""
     data = [
         {"first_col": "row 1", "id": str(uuid.uuid4()), "color": "blue", "numeric_val": random.randint(-100, 100)},
         {"first_col": "row 2", "id": str(uuid.uuid4()), "color": "green", "numeric_val": random.randint(-100, 100)},
@@ -100,7 +100,7 @@ def test_spark_write_csv_app_run(spark: SparkSession, s3_unittest_data_bucket):
     ]
 
     df = spark.createDataFrame([Row(**data_row) for data_row in data])
-    # NOTE! NOTE! NOTE! MinIO locally does not support a TRAILING SLASH after object (folder) name
+    # NOTE! NOTE! NOTE! Local S3 locally does not support a TRAILING SLASH after object (folder) name
     df.write.option("header", True).csv(f"s3a://{s3_unittest_data_bucket}" f"/write_to_s3")
 
     # Verify there are *.csv part files in the chosen bucket
