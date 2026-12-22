@@ -430,9 +430,15 @@ def configure_s3_credentials(
 
 def log_spark_config(spark: SparkSession, config_key_contains: str = "") -> None:
     """Log at log4j INFO the values of the SparkConf object in the current SparkSession"""
+    redacted_values = [
+        "spark.hadoop.fs.s3a.access.key",
+        "spark.hadoop.fs.s3a.secret.key",
+        "spark.hadoop.fs.s3a.session.token",
+    ]
     for item in spark.sparkContext.getConf().getAll():
         if config_key_contains in item[0]:
-            logger.info(f"{item[0]}={item[1]}")
+            value = "********" if not CONFIG.IS_LOCAL and item[0] in redacted_values else item[1]
+            logger.info(f"{item[0]}={value}")
 
 
 def log_hadoop_config(spark: SparkSession, config_key_contains: str = "") -> None:
