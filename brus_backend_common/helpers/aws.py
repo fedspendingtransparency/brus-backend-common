@@ -55,8 +55,8 @@ def get_storage_options() -> dict:
     # these values should still be provided locally to prevent DeltaLake looking for metadata in EC2s
     storage_options.update(
         {
-            "access_key_id": aws_creds.access_key if aws_creds else CONFIG.MINIO_ROOT_USER.get_secret_value(),
-            "secret_access_key": aws_creds.secret_key if aws_creds else CONFIG.MINIO_ROOT_PASSWORD.get_secret_value(),
+            "access_key_id": aws_creds.access_key if aws_creds else CONFIG.RUSTFS_ACCESS_KEY.get_secret_value(),
+            "secret_access_key": aws_creds.secret_key if aws_creds else CONFIG.RUSTFS_SECRET_KEY.get_secret_value(),
             "token": aws_creds.token if aws_creds and aws_creds.token is not None else "",
         }
     )
@@ -129,7 +129,7 @@ def get_prefixed_file_list(
 
 def _get_boto3(method_name: str, *args, region_name=CONFIG.AWS_REGION, **kwargs):
     """
-    A wrapper for attributes of boto3 that creates a session to support Minio when running in a local dev
+    A wrapper for attributes of boto3 that creates a session to support RustFS when running in a local dev
     environment. For non-local environments this will function similarly to a normal call to boto3.
     For example:
         - OLD: boto3.client('s3')  # This would require handling of the session for local development
